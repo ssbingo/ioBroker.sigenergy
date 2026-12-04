@@ -166,6 +166,7 @@
         "readme": "https://github.com/ssbingo/ioBroker.sigenergy/blob/main/README.md",
         "loglevel": "info",
         "mode": "daemon",
+        "declareUsedResources": true,
         "type": "energy",
         "compact": true,
         "adminUI": {

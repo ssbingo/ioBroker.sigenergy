@@ -30,6 +30,7 @@ const {
     DC_CHARGER_RUNNING_STATES,
 } = require('./lib/registers');
 const { buildReadGroups, readRegisterGroups, filterByProtocolVersion } = require('./lib/readGroups');
+const { registerUsedResource } = require('./lib/usedResources');
 const adapterVersion = require('./package.json').version;
 
 /**
@@ -301,6 +302,13 @@ class Sigenergy extends utils.Adapter {
         }
         if (connected) {
             this.log.info(`Successfully connected to ${target}`);
+            if (this.config.connectionType !== 'tcp') {
+                // Modbus RTU: the serial port is open now. Modbus TCP is a client connection and occupies no local port.
+                registerUsedResource(this, 'serialPort', {
+                    port: this.config.serialPort,
+                    baudRate: this.config.serialBaudRate || 9600,
+                }).catch(() => {});
+            }
             await this.setStateAsync('info.connection', { val: true, ack: true });
             this._startPolling();
         } else {
